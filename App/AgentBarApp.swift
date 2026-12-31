@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model: AppModel
     private var statusBar: StatusBarController?
     private var refreshTimer: Timer?
+    private var demoWindow: NSWindow?
 
     override init() {
         model = AppModel(options: LaunchOptions.parse())
@@ -42,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             startStatusBar()
         }
         statusBar?.showPopover()
+        if options.demo {
+            showDemoWindow()
+        }
         return false
     }
 
@@ -61,7 +65,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if options.demo {
             controller.showPopover()
+            showDemoWindow()
         }
+    }
+
+    private func showDemoWindow() {
+        if demoWindow == nil {
+            let window = NSWindow(
+                contentViewController: NSHostingController(
+                    rootView: PopoverView(
+                        model: model,
+                        settings: .shared,
+                        onOpenSettings: { [weak self] in self?.statusBar?.showSettings() },
+                        onOpenAbout: { [weak self] in self?.statusBar?.showAbout() },
+                        onQuit: { NSApp.terminate(nil) }
+                    )
+                )
+            )
+            window.title = "AgentBar Demo"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            demoWindow = window
+        }
+        demoWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     private func runScenarioCheck() async {

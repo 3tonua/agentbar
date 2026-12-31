@@ -56,7 +56,12 @@ public actor SessionEngine {
     ) {
         self.configuration = configuration
         self.clock = clock
-        restore(snapshot)
+        sessions = Dictionary(uniqueKeysWithValues: snapshot.sessions.map { ($0.id, $0) })
+        events = snapshot.events
+        seenEventIDs = Set(snapshot.seenEventIDs)
+        for event in snapshot.events {
+            seenEventIDs.insert(event.eventID)
+        }
     }
 
     public func snapshot() -> HistorySnapshot {

@@ -18,6 +18,7 @@ final class AppModel: ObservableObject {
 
     private let engine: SessionEngine
     private let store: HistoryStore
+    private var lastSnapshot = HistorySnapshot()
     private var receiver: EventReceiver?
     private var staleTimer: Timer?
     private let notifications = NotificationController()
@@ -106,7 +107,9 @@ final class AppModel: ObservableObject {
     func stop() {
         receiver?.stop()
         staleTimer?.invalidate()
-        persist()
+        if !isDemo {
+            try? store.save(lastSnapshot)
+        }
         if isDemo {
             try? FileManager.default.removeItem(at: supportDirectory)
         }
@@ -115,7 +118,7 @@ final class AppModel: ObservableObject {
     func markSeen(_ session: SessionRecord) async {
         await engine.markSeen(sessionID: session.id)
         await publish()
-        persist()
+        await persist()
     }
 
     func drainInbox() {
@@ -202,7 +205,7 @@ final class AppModel: ObservableObject {
                 )
             }
             await publish()
-            persist()
+            await persist()
         } catch {
             lastDiagnostic = LastEventDiagnostic(
                 receivedAt: Date(),
@@ -218,14 +221,13 @@ final class AppModel: ObservableObject {
         sessions = await engine.orderedSessions()
         totals = await engine.totals()
         lastDiagnostic = await engine.lastDiagnostic
+        lastSnapshot = await engine.snapshot()
     }
 
-    private func persist() {
+    private func persist() async {
         guard !isDemo else { return }
-        Task {
-            let snapshot = await engine.snapshot()
-            try? store.save(snapshot)
-        }
+        lastSnapshot = await engine.snapshot()
+        try? store.save(lastSnapshot)
     }
 
     private func startTimers() {

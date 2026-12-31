@@ -25,7 +25,7 @@ The Debug app is:
 open .build/DerivedData/Build/Products/Debug/AgentBar.app
 ```
 
-Demo mode uses fictional sessions, temporary storage and a visible Demo label:
+Demo mode uses fictional sessions, temporary storage, a visible Demo label and a Demo window:
 
 ```sh
 open .build/DerivedData/Build/Products/Debug/AgentBar.app --args --demo

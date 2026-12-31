@@ -4,8 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' App/Resources/Info.plist 2>/dev/null || true)"
-VERSION="${VERSION:-0.1.0}"
+VERSION="0.1.0"
 BUILD_DIR="$ROOT/.build/DerivedData"
 APP="$BUILD_DIR/Build/Products/Release/AgentBar.app"
 DIST="$ROOT/dist"
@@ -23,13 +22,26 @@ if [ ! -d "$APP" ]; then
   exit 1
 fi
 
-# Embed helper tools next to the app executable when SwiftPM products exist.
-HELPER_DIR="$ROOT/Packages/AgentBarCore/.build/release"
-if [ -x "$HELPER_DIR/agentbar-hook" ]; then
-  mkdir -p "$APP/Contents/MacOS"
-  cp "$HELPER_DIR/agentbar-hook" "$APP/Contents/MacOS/agentbar-hook"
-  cp "$HELPER_DIR/agentbar-run" "$APP/Contents/MacOS/agentbar-run"
+swift build --package-path "$ROOT/Packages/AgentBarCore" -c release --product agentbar-hook
+swift build --package-path "$ROOT/Packages/AgentBarCore" -c release --product agentbar-run
+HELPER=""
+for candidate in \
+  "$ROOT/Packages/AgentBarCore/.build/release" \
+  "$ROOT/Packages/AgentBarCore/.build/arm64-apple-macosx/release" \
+  "$ROOT/Packages/AgentBarCore/.build/out/Products/Release"
+do
+  if [ -x "$candidate/agentbar-hook" ] && [ -x "$candidate/agentbar-run" ]; then
+    HELPER="$candidate"
+    break
+  fi
+done
+if [ -z "$HELPER" ]; then
+  echo "Helper tools were not built." >&2
+  exit 1
 fi
+mkdir -p "$APP/Contents/MacOS"
+cp "$HELPER/agentbar-hook" "$APP/Contents/MacOS/agentbar-hook"
+cp "$HELPER/agentbar-run" "$APP/Contents/MacOS/agentbar-run"
 
 codesign --force --sign - "$APP" >/dev/null
 ditto -c -k --keepParent "$APP" "$ZIP"

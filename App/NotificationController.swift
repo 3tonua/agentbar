@@ -8,20 +8,16 @@ final class NotificationController {
 
     func prepare(enabled: Bool) {
         guard enabled else { return }
-        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
-            Task { @MainActor in
-                switch settings.authorizationStatus {
-                case .denied:
-                    self?.authorizationDenied = true
-                case .notDetermined:
-                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
-                        Task { @MainActor in
-                            self?.authorizationDenied = !granted
-                        }
-                    }
-                default:
-                    self?.authorizationDenied = false
-                }
+        Task {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            switch settings.authorizationStatus {
+            case .denied:
+                authorizationDenied = true
+            case .notDetermined:
+                let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+                authorizationDenied = !granted
+            default:
+                authorizationDenied = false
             }
         }
     }

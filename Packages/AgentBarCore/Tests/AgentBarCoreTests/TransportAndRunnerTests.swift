@@ -58,15 +58,16 @@ struct TransportAndRunnerTests {
             .appendingPathComponent("AgentBarHistory-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = HistoryStore(fileURL: directory.appendingPathComponent("history.json"))
-        try store.save(DemoFixtures.snapshot())
+        let fixture = DemoFixtures.snapshot(now: Date(timeIntervalSince1970: 1_788_000_000))
+        try store.save(fixture)
         let loaded = try store.load()
-        #expect(loaded.sessions.count == DemoFixtures.snapshot().sessions.count)
+        #expect(loaded.sessions.count == fixture.sessions.count)
         try store.clear()
         #expect(try store.load().sessions.isEmpty)
     }
 
     @Test func demoSnapshotHasAttentionAndRunning() {
-        let sessions = DemoFixtures.snapshot().sessions
+        let sessions = DemoFixtures.snapshot(now: Date(timeIntervalSince1970: 1_788_000_000)).sessions
         #expect(sessions.contains { $0.state == .needsApproval })
         #expect(sessions.contains { $0.state == .running })
         #expect(sessions.contains { $0.observationMode })

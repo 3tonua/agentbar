@@ -1,9 +1,7 @@
 import Foundation
 
 public enum DemoFixtures {
-    public static let now = Date(timeIntervalSince1970: 1_788_000_000)
-
-    public static func snapshot() -> HistorySnapshot {
+    public static func snapshot(now: Date = Date()) -> HistorySnapshot {
         let sessions = [
             SessionRecord(
                 provider: .claude,
