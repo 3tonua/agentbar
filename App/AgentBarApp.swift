@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        applyAppearance()
         if options.scenarioCheck {
             Task { await runScenarioCheck() }
             return
@@ -35,6 +36,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             await model.start()
             startStatusBar()
+            if options.captureDirectory != nil {
+                applyAppearance()
+                demoWindow?.appearance = NSApp.appearance
+                try? await Task.sleep(for: .milliseconds(900))
+                captureScreenshots()
+                NSApp.terminate(nil)
+            }
+        }
+    }
+
+    private func applyAppearance() {
+        switch options.appearance {
+        case "light":
+            NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark":
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        default:
+            break
+        }
+    }
+
+    private func captureScreenshots() {
+        guard let directory = options.captureDirectory else { return }
+        let suffix = options.appearance ?? "system"
+        if let window = demoWindow {
+            do {
+                try WindowCapture.writePNG(
+                    of: window,
+                    to: directory.appendingPathComponent("demo-\(suffix).png")
+                )
+            } catch {
+                fputs("demo capture failed: \(error)\n", stderr)
+            }
+        }
+        do {
+            try statusBar?.capturePopover(
+                to: directory.appendingPathComponent("popover-\(suffix).png")
+            )
+        } catch {
+            fputs("popover capture failed: \(error)\n", stderr)
         }
     }
 
@@ -86,6 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
+            window.appearance = NSApp.appearance
             demoWindow = window
         }
         demoWindow?.makeKeyAndOrderFront(nil)

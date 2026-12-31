@@ -48,3 +48,4 @@ Remove the snippet or stop passing `--settings`. Quit AgentBar. Delete `~/Librar
 - A PID is never used as a result.
 - Unsupported events become Unknown.
 - If the exact session cannot be opened, the row offers Reveal Project or Open App.
+- A live Claude Code cycle on 2026-12-31 used `claude --settings` with a temporary hooks file. AgentBar received `SessionStart`, `UserPromptSubmit`, `StopFailure` and `SessionEnd` for two sessions in one temporary project. The model turn itself stopped because the local Claude login had expired. Existing Claude, Codex and Grok configs were not edited.

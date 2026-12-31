@@ -31,6 +31,12 @@ Demo mode uses fictional sessions, temporary storage, a visible Demo label and a
 open .build/DerivedData/Build/Products/Debug/AgentBar.app --args --demo
 ```
 
+Screenshots below use fictional Demo data.
+
+![AgentBar Demo in light appearance](docs/screenshots/demo-light.png)
+
+![AgentBar Demo in dark appearance](docs/screenshots/demo-dark.png)
+
 ## First real scenario
 
 1. Launch AgentBar.

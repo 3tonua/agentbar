@@ -54,6 +54,13 @@ final class StatusBarController: NSObject {
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    func capturePopover(to url: URL) throws {
+        guard let window = popover.contentViewController?.view.window else {
+            throw WindowCapture.CaptureError.emptyView
+        }
+        try WindowCapture.writePNG(of: window, to: url)
+    }
+
     func showSettings() {
         popover.performClose(nil)
         if settingsWindow == nil {
