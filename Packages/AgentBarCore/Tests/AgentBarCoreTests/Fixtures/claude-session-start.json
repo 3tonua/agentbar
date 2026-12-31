@@ -1,0 +1,7 @@
+{
+  "session_id": "sess-orchard-a",
+  "transcript_path": "/tmp/should-not-be-read/transcript.jsonl",
+  "cwd": "/tmp/agentbar-fixture/orchard",
+  "hook_event_name": "SessionStart",
+  "source": "startup"
+}

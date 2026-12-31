@@ -1,0 +1,65 @@
+name: AgentBar
+options:
+  bundleIdPrefix: com.3tonua
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  AgentBarCore:
+    path: Packages/AgentBarCore
+
+targets:
+  AgentBar:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - Resources/Info.plist
+    dependencies:
+      - package: AgentBarCore
+        product: AgentBarCore
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: AgentBar
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "© 2026 Anton Ivanov. MIT License."
+        NSUserNotificationsUsageDescription: AgentBar can notify you when a local agent needs approval, input, or has finished.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.3tonua.agentbar
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        SWIFT_STRICT_CONCURRENCY: complete
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        DEAD_CODE_STRIPPING: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+        INFOPLIST_KEY_LSUIElement: YES
+    scheme:
+      testTargets: []
+
+schemes:
+  AgentBar:
+    build:
+      targets:
+        AgentBar: all
+    run:
+      config: Debug
+    archive:
+      config: Release
